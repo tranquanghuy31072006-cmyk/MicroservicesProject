@@ -9,7 +9,6 @@ import com.devteria.post.repository.PostRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -42,36 +41,20 @@ public class PostService {
     }
 
     public PageResponse<PostResponse> getMyPosts(int page, int size) {
-        if (page < 1) {
-            throw new IllegalArgumentException("Page must be greater than or equal to 1");
-        }
-
-        if (size < 1) {
-            throw new IllegalArgumentException("Size must be greater than 0");
-        }
-
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
         String userId = authentication.getName();
 
-        Pageable pageable = PageRequest.of(
-                page - 1,
-                size,
-                Sort.by(
-                        Sort.Order.desc("createdDate"),
-                        Sort.Order.desc("id")
-                )
-        );
-
-        Page<Post> postPage = postRepository.findAllByUserId(userId, pageable);
+        Sort sort = Sort.by("createdDate").descending();
+        Pageable pageable = PageRequest.of(page - 1, size, sort);
+        var pageData = postRepository.findAllByUserId(userId, pageable);
 
         return PageResponse.<PostResponse>builder()
-                .totalPages(postPage.getTotalPages())
-                .pageSize(postPage.getSize())
-                .totalElements(postPage.getTotalElements())
-                .data(postPage.getContent()
-                        .stream()
-                        .map(postMapper::toPostResponse)
-                        .toList())
+                .currentPage(page)
+                .pageSize(pageData.getSize())
+                .totalPages(pageData.getTotalPages())
+                .totalElements(pageData.getTotalElements())
+                .data(pageData.getContent().stream().map(postMapper::toPostResponse).toList())
                 .build();
     }
 }
