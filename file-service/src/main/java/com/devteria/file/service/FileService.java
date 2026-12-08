@@ -16,11 +16,12 @@ import java.util.UUID;
 public class FileService {
     public Object uploadFile(MultipartFile file) throws IOException {
         Path folder = Paths.get("C:/upload");
-        String fileExtension = StringUtils.getFilenameExtension(file.getOriginalFilename());
+        String fileExtension = StringUtils
+                .getFilenameExtension(file.getOriginalFilename());
 
         String fileName = Objects.isNull(fileExtension)
                 ? UUID.randomUUID().toString()
-                : UUID.randomUUID().toString() + "." + fileExtension;
+                : UUID.randomUUID() + "." + fileExtension;
 
         Path filePath = folder.resolve(fileName).normalize().toAbsolutePath();
 
