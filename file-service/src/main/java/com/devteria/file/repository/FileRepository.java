@@ -18,14 +18,14 @@ import java.util.UUID;
 @Repository
 public class FileRepository {
     @Value("${app.file.storage-dir}")
-    String fileStorage;
+    String storageDir;
 
     @Value("${app.file.download-prefix}")
     String urlPrefix;
 
-
     public FileInfo store(MultipartFile file) throws IOException {
-        Path folder = Paths.get(fileStorage);
+        Path folder = Paths.get(storageDir);
+
         String fileExtension = StringUtils
                 .getFilenameExtension(file.getOriginalFilename());
 

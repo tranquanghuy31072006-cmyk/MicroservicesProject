@@ -5,12 +5,12 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.MongoId;
 
-@Document(collection = "file_mgmt")
-@Getter
 @Setter
+@Getter
 @Builder
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
+@Document(collection = "file_mgmt")
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class FileMgmt {
     @MongoId
