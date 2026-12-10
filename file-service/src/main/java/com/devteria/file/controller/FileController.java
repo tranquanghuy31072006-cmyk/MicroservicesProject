@@ -28,10 +28,10 @@ public class FileController {
     }
 
     @GetMapping("/media/download/{fileName}")
-    ResponseEntity<Resource> download(@PathVariable String fileName) throws IOException {
+    ResponseEntity<Resource> downloadMedia(@PathVariable String fileName) throws IOException {
         var fileData = fileService.download(fileName);
 
-       return ResponseEntity.<Resource>ok()
+        return ResponseEntity.<Resource>ok()
                 .header(HttpHeaders.CONTENT_TYPE, fileData.contentType())
                 .body(fileData.resource());
     }

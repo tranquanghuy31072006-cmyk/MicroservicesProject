@@ -13,9 +13,16 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.core.io.Resource;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.Objects;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -44,8 +51,9 @@ public class FileService {
     }
 
     public FileData download(String fileName) throws IOException {
-        var fileMgmt = fileMgmtRepository.findById(fileName)
-                .orElseThrow(() -> new AppException(ErrorCode.FILE_NOT_FOUND));
+        var fileMgmt = fileMgmtRepository.findById(fileName).orElseThrow(
+                () -> new AppException(ErrorCode.FILE_NOT_FOUND));
+
         var resource = fileRepository.read(fileMgmt);
 
         return new FileData(fileMgmt.getContentType(), resource);
