@@ -1,6 +1,6 @@
 package com.devteria.gateway.configuration;
 
-import com.devteria.gateway.dto.ApiResponse;
+import com.devteria.gateway.dto.response.ApiResponse;
 import com.devteria.gateway.service.IdentityService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
