@@ -6,15 +6,15 @@ import java.util.List;
 import java.util.Objects;
 import java.util.StringJoiner;
 
-import com.devteria.chat.entity.ParticipantInfo;
-import com.devteria.chat.exception.AppException;
-import com.devteria.chat.exception.ErrorCode;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import com.devteria.chat.dto.request.ConversationRequest;
 import com.devteria.chat.dto.response.ConversationResponse;
 import com.devteria.chat.entity.Conversation;
+import com.devteria.chat.entity.ParticipantInfo;
+import com.devteria.chat.exception.AppException;
+import com.devteria.chat.exception.ErrorCode;
 import com.devteria.chat.mapper.ConversationMapper;
 import com.devteria.chat.repository.ConversationRepository;
 import com.devteria.chat.repository.httpclient.ProfileClient;
@@ -42,12 +42,13 @@ public class ConversationService {
     }
 
     public ConversationResponse create(ConversationRequest request) {
-        // Fetch user info
+        // Fetch user infos
         String userId = SecurityContextHolder.getContext().getAuthentication().getName();
         var userInfoResponse = profileClient.getProfile(userId);
-        var participantInfoResponse = profileClient.getProfile(request.getParticipantIds().getFirst());
+        var participantInfoResponse =
+                profileClient.getProfile(request.getParticipantIds().getFirst());
 
-        if (Objects.isNull(participantInfoResponse) || Objects.isNull(userInfoResponse)) {
+        if (Objects.isNull(userInfoResponse) || Objects.isNull(participantInfoResponse)) {
             throw new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION);
         }
 
@@ -75,11 +76,9 @@ public class ConversationService {
                         .firstName(participantInfo.getFirstName())
                         .lastName(participantInfo.getLastName())
                         .avatar(participantInfo.getAvatar())
-                        .build()
-        );
+                        .build());
 
         // Build conversation info
-
         Conversation conversation = Conversation.builder()
                 .type(request.getType())
                 .participantsHash(userIdHash)
@@ -96,6 +95,9 @@ public class ConversationService {
     private String generateParticipantHash(List<String> ids) {
         StringJoiner stringJoiner = new StringJoiner("_");
         ids.forEach(stringJoiner::add);
+
+        // SHA 256
+
         return stringJoiner.toString();
     }
 
